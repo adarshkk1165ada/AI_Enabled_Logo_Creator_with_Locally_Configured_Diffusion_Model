@@ -1,190 +1,234 @@
-# 🎨 ai-logo-generator-v3
+# 🎨 AI Logo Generator – Local Stable Diffusion Version
 
-An AI-powered multi-step logo generation web application built using Streamlit and Stability AI REST API.
+An AI-powered multi-step logo generation web application built using Streamlit and local Stable Diffusion (v1.5).
 
-This version integrates real AI-based image generation using Stability AI's official API (SDXL model).
+This version runs fully on a local GPU without using external image generation APIs.
 
----
+--------------------------------------------------------------------
 
-## 🚀 Live Demo
-
-Try the app here:
-
-https://ai-logo-generator-v3-nu22cbjyc6gafiyfjhdofu.streamlit.app/
-
----##
-
-## 🧠 Project Overview
+🚀 PROJECT OVERVIEW
 
 This application allows users to:
 
-- Select business type
-- Enter company details
-- Define brand preferences
-- Generate AI-based logos
-- Download generated logos
-- Rate and submit feedback
+• Select business type  
+• Enter company details  
+• Define brand preferences  
+• Generate AI-based logo designs locally  
+• Download generated logos  
+• Submit feedback  
 
-The app uses Stability AI’s image generation API to create high-resolution logo designs based on structured prompts.
+Unlike the previous API-based version, this system performs local inference using a diffusion model running directly on GPU.
 
----
+--------------------------------------------------------------------
 
-## 🏗 Architecture Overview
+🧠 ARCHITECTURE OVERVIEW
 
 User Input (Streamlit UI)
         ↓
-Prompt Builder (Structured Prompt Construction)
+Structured Data Collection
         ↓
-Stability AI REST API (SDXL Model)
+Prompt Construction (Backend Logic)
         ↓
-Image Processing (Pillow)
+Stable Diffusion v1.5 (Local GPU Inference)
+        ↓
+Generated Image (PIL)
         ↓
 Display + Download
         ↓
-Feedback Stored in JSON
+Feedback Stored (JSON)
 
----
+--------------------------------------------------------------------
 
-## 🛠 Tech Stack
+🏗 SYSTEM DESIGN
 
-- Python 3.11+
-- Streamlit
-- Stability AI REST API
-- Requests (HTTP communication)
-- Pillow (Image handling)
-- JSON (Feedback storage)
+The project follows clear separation of concerns:
 
----
+• app.py  
+  → Frontend (UI Layer)
 
-## 📂 Project Structure
+• utils/api_client.py  
+  → Inference Engine (Model loading + Prompt building + Image generation)
 
-```
-ai-logo-generator-v3/
-│
-├── app.py
-├── requirements.txt
-├── README.md
-├── .gitignore
-│
-├── assets/
-│
-├── utils/
-│   ├── api_client.py
-│   └── prompt_builder.py
-│
-└── data/   (ignored in production)
-```
+• experiments/  
+  → Sandbox for testing scripts (not used in production)
 
----
+• outputs/  
+  → Generated image storage (ignored in Git)
 
-## 🔐 API Integration
+• data/  
+  → Feedback storage
 
-This project uses Stability AI REST API (SDXL model).
+--------------------------------------------------------------------
 
-Authentication is handled securely using Streamlit Secrets:
+⚙ TECH STACK
 
-`.streamlit/secrets.toml` (local only, not pushed to GitHub)
+• Python 3.11+  
+• Streamlit  
+• PyTorch  
+• HuggingFace Diffusers  
+• Stable Diffusion v1.5  
+• Pillow  
+• JSON (local feedback storage)
 
-Example:
+--------------------------------------------------------------------
 
-```
-STABILITY_API_KEY = "your_api_key_here"
-```
+💻 HARDWARE REQUIREMENTS
 
-In production (Streamlit Cloud), the same key must be added under:
+This local version requires:
 
-App Settings → Secrets
+• NVIDIA GPU with CUDA support  
+• Minimum 4GB VRAM (tested on GTX 1050 4GB)  
+• 8GB+ system RAM recommended  
 
----
+Important:
+This version is NOT suitable for Streamlit Cloud free deployment because:
 
-## ⚙ How to Run Locally
+• No GPU support  
+• Limited RAM  
+• Model size is approximately 4GB  
 
-1. Clone the repository
-2. Create virtual environment
-3. Install dependencies:
+--------------------------------------------------------------------
 
-```
-pip install -r requirements.txt
-```
+📂 PROJECT STRUCTURE
 
-4. Add your Stability API key in:
+ai-logo-generator-local/
 
-```
-.streamlit/secrets.toml
-```
+│ app.py  
+│ requirements.txt  
+│ README.md  
 
-5. Run:
+│ utils/  
+│    └── api_client.py  
 
-```
-streamlit run app.py
-```
+│ assets/  
 
----
+│ data/  
 
-## 🧾 Feedback System
+│ experiments/     (Sandbox scripts – not production)  
+│ outputs/         (Generated images – ignored in Git)
+
+--------------------------------------------------------------------
+
+🧪 LOCAL SETUP INSTRUCTIONS
+
+1. Clone Repository
+
+   git clone <your-repo-url>  
+   cd ai-logo-generator-local  
+
+2. Create Virtual Environment
+
+   python -m venv venv  
+   venv\Scripts\activate  
+
+3. Install Dependencies
+
+   pip install -r requirements.txt  
+
+4. Run Application
+
+   streamlit run app.py  
+
+--------------------------------------------------------------------
+
+🧠 FIRST RUN BEHAVIOR
+
+On first generation:
+
+• Model weights (~4GB) will load  
+• May take 2–3 minutes  
+• Model is cached in memory  
+
+Subsequent generations:
+
+• 30–60 seconds depending on GPU  
+• No model reload  
+
+--------------------------------------------------------------------
+
+🔄 CACHING MECHANISM
+
+The model pipeline is cached using Streamlit’s resource caching.
+
+This prevents:
+
+• Re-downloading weights  
+• Re-initializing the model  
+• Re-loading pipeline each time  
+
+Note:
+Caching reduces load time.
+Inference speed still depends on GPU performance.
+
+--------------------------------------------------------------------
+
+📝 FEEDBACK SYSTEM
 
 User ratings and feedback are stored locally in:
 
-```
 data/feedback.json
-```
 
-This folder is ignored in Git to prevent pushing runtime data.
+For production deployment, this should be replaced with:
 
-For production-scale systems, this should be replaced with a proper database (PostgreSQL, MongoDB, etc.).
+• PostgreSQL  
+• MongoDB  
+• Firebase  
+• or any scalable database  
 
----
+--------------------------------------------------------------------
 
-## 📦 Deployment
+⚠ KNOWN LIMITATIONS
 
-The application is deployed using Streamlit Cloud.
+• Inference time depends on GPU capability  
+• 4GB VRAM limits resolution to 512x512  
+• Not optimized for real-time generation  
+• Not cloud-deployable without GPU backend  
+• Model not fine-tuned specifically for logos  
 
-Deployment Steps:
+--------------------------------------------------------------------
 
-- Push code to GitHub
-- Connect repository to Streamlit Cloud
-- Add Stability API key in Secrets section
-- Deploy
+🔮 FUTURE IMPROVEMENTS
 
----
+• FastAPI backend for scalable GPU hosting  
+• LoRA fine-tuning for logo-specific training  
+• Database-backed feedback storage  
+• Multi-image batch generation  
+• Ranking engine using collected feedback  
 
-## ⚠ Security Notes
+--------------------------------------------------------------------
 
-- API keys are never stored in the code.
-- `.streamlit/secrets.toml` is excluded via `.gitignore`.
-- Sensitive credentials are handled via environment-based configuration.
+📌 ENGINEERING FOCUS OF THIS VERSION
 
----
+• Local diffusion model integration  
+• Prompt normalization layer  
+• Industry-to-symbol mapping  
+• Memory optimization (attention slicing)  
+• Clean modular architecture  
+• Deployment constraint awareness  
 
-## 📌 Future Improvements
+--------------------------------------------------------------------
 
-- Replace JSON feedback storage with database
-- Add usage tracking
-- Add rate limiting
-- Add authentication system
-- Improve error handling
-- Add async request handling
-
----
-
-## 👨‍💻 Author
+👨‍💻 AUTHOR
 
 Adarsh K K  
 AI Intern – AI Logo Generation System  
-Built as part of production-ready AI integration learning.
 
----
+Built as part of hands-on learning in:
 
-## 🧠 Engineering Focus of This Version
+• Generative AI  
+• Diffusion models  
+• Prompt engineering  
+• GPU-based local inference  
+• Production system structuring  
 
-- Clean API abstraction
-- Modular prompt builder
-- Separation of concerns
-- Production-safe secrets management
-- Deployment-ready structure
+--------------------------------------------------------------------
 
----
+✨ FINAL NOTE
 
-> "Systems become powerful when structure replaces chaos."
+This system demonstrates a fully local generative AI pipeline without dependency on paid APIs.
+
+It is designed for educational, prototyping, and controlled demo environments.
+
+“Systems become powerful when structure replaces chaos.”
 
 

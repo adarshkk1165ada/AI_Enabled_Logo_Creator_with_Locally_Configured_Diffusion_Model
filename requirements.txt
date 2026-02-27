@@ -1,4 +1,10 @@
+torch
+diffusers
+transformers
+accelerate
+safetensors
+xformers
 streamlit
+Pillow
 requests
-pillow
 

@@ -17,3 +17,18 @@ __pycache__/
 # Streamlit config (optional, if not needed)
 .streamlit/secrets.toml
 data/
+# Generated outputs
+outputs/
+
+# Experiments
+experiments/
+
+# Python cache
+__pycache__/
+
+# Virtual environment
+venv/
+
+# Model cache (optional if needed)
+.cache/
+logo_*.png

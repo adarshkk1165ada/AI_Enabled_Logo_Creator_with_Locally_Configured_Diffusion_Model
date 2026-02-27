@@ -1,20 +1,45 @@
-def build_logo_prompt(data: dict) -> str:
-    """
-    Builds an optimized logo generation prompt
-    from collected user inputs.
+# -----------------------------
+# PROMPT BUILDER
+# -----------------------------
+
+def build_prompts(data):
+
+    industry = data.get("industry", "")
+    style = data.get("style", "Minimal")
+
+    base_symbol = map_concept_to_symbol(industry)
+
+    positive_prompt = f"""
+    clean minimal vector logo of a {base_symbol},
+    isolated centered symbol on pure white canvas,
+    flat 2D SVG style,
+    solid black silhouette,
+    bold geometric shape,
+    high contrast,
+    sharp edges,
+    no depth,
+    no perspective,
+    no lighting effects,
+    no shadows,
+    no surface,
+    no environment,
+    no background elements,
+    professional {style.lower()} branding,
+    logo mark only
     """
 
-    prompt = f"""
-    {data.get('style', '')} logo design for a {data.get('business_type', '')} company
-    named {data.get('company_name', '')} in the {data.get('industry', '')} industry.
-    Color palette: {data.get('colors', '')}.
-    Typography: {data.get('font', '')}.
-    Include icon elements related to: {data.get('icon', '')}.
-    Tagline: {data.get('tagline', '')}.
-    Flat vector style, minimal, clean, professional,
-    centered composition, white background,
-    high resolution, 1024x1024, flat vector style logo.
-.
+    negative_prompt = """
+    realistic, photo, photograph,
+    3D render, cinematic lighting,
+    table, wall, floor, room, studio,
+    background texture, fabric texture,
+    shadow, reflection, gradient,
+    multiple objects, icon pack,
+    watermark, text, letters, typography,
+    border, badge, frame,
+    cluttered composition,
+    object placed on surface,
+    environmental scene
     """
 
-    return prompt.strip()
+    return positive_prompt.strip(), negative_prompt.strip()
